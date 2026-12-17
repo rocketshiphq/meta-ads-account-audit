@@ -121,7 +121,7 @@ def render(account_map: dict) -> str:
     summary_rows = [
         ["Active campaigns", str(len(active_camps))],
         ["Campaigns with comparable daily budgets", str(n_active)],
-        ["1-adset CBO majority", f"Yes ({one_adset_cbo} of {n_active}, {cbo_majority*100:.0f}%)" if cbo_majority >= 0.5 else f"No ({one_adset_cbo} of {n_active})"],
+        ["1-adset CBO majority", f"Yes ({one_adset_cbo} of {n_active}, {cbo_majority*100:.0f}%)" if cbo_majority > 0.5 else f"No ({one_adset_cbo} of {n_active})"],
         ["Sum of comparable daily budgets", fmt_money(total_daily, currency) + "/day"],
         ["Median per-campaign daily budget", fmt_money(median_b, currency) + "/day"],
         ["P25 / P75", f"{fmt_money(p25_b, currency)} / {fmt_money(p75_b, currency)}"],
