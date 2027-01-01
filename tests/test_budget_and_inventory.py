@@ -18,6 +18,31 @@ def test_abo_budget_is_per_ad_set_and_track():
     assert "| SALES:LEADS:- | 1 | $80 |" in table
 
 
+def test_one_adset_cbo_majority_requires_more_than_half():
+    def account_with_one_adset_cbo_count(count, total=3):
+        campaigns = []
+        adsets = []
+        for index in range(total):
+            campaign_id = f"c{index}"
+            campaigns.append({"id": campaign_id, "effective_status": "ACTIVE",
+                              "daily_budget": "10000"})
+            if index < count:
+                adsets.append({"id": f"a{index}", "campaign_id": campaign_id,
+                               "effective_status": "ACTIVE"})
+            else:
+                adsets.extend([
+                    {"id": f"a{index}-1", "campaign_id": campaign_id,
+                     "effective_status": "ACTIVE"},
+                    {"id": f"a{index}-2", "campaign_id": campaign_id,
+                     "effective_status": "ACTIVE"},
+                ])
+        return {"data": {"campaigns_meta": campaigns, "adsets_meta": adsets}}
+
+    assert "Yes (2 of 3, 67%)" in budget_concentration.render(account_with_one_adset_cbo_count(2))
+    assert "No (1 of 2)" in budget_concentration.render(account_with_one_adset_cbo_count(1, total=2))
+    assert "No (1 of 3)" in budget_concentration.render(account_with_one_adset_cbo_count(1))
+
+
 def test_lifetime_trials_do_not_sum_overlapping_aliases():
     actions = [{"action_type": name, "value": "10"} for name in ("start_trial_total", "start_trial")]
     row = {"month": "2026-01", "spend": 100, "actions": actions}
